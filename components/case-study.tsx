@@ -1,11 +1,13 @@
 "use client"
 
+import { useRef } from "react"
 import Link from "next/link"
 import Footer from "./footer"
 import { useLanguage } from "./language-context"
 import Navigation, { SkipToContent } from "./navigation"
 import ProjectVisual from "./project-visual"
 import AmbientBackdrop from "./ambient-backdrop"
+import { useClipBelowHeader } from "@/lib/use-clip-below-header"
 import type { CaseStudy } from "@/lib/work"
 
 function Field({
@@ -41,6 +43,8 @@ export default function CaseStudyView({ study }: { study: CaseStudy }) {
   const { t, language } = useLanguage()
   const copy = study[language]
   const todos = study.todos.map((todo) => todo[language]).filter(Boolean)
+  const visualRef = useRef<HTMLDivElement>(null)
+  useClipBelowHeader(visualRef)
 
   return (
     <>
@@ -68,7 +72,7 @@ export default function CaseStudyView({ study }: { study: CaseStudy }) {
             <h1 className="heading-3 mb-3">{copy.title}</h1>
             {copy.tagline ? <p className="title-2 mb-8 text-muted-foreground">{copy.tagline}</p> : null}
 
-            <div className="project-card mb-12 overflow-hidden rounded-2xl border border-white/10">
+            <div ref={visualRef} className="project-card mb-12 overflow-hidden rounded-2xl border border-white/10">
               <ProjectVisual
                 title={copy.title}
                 tagline={copy.tagline}

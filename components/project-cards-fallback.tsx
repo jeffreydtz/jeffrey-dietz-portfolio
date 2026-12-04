@@ -83,6 +83,11 @@ export default function ProjectCardsFallback({
     }
 
     const onScroll = () => {
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        scroll.value = 0
+        queue()
+        return
+      }
       scroll.value = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.2)
       queue()
     }

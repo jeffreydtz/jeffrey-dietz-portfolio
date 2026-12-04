@@ -327,10 +327,12 @@
       box-shadow 300ms var(--ease-out-premium);
   }
 
-  .project-card:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--accent) 22%, #272727);
-    box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.78);
+  @media (hover: hover) and (pointer: fine) {
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--accent) 22%, #272727);
+      box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.78);
+    }
   }
 
   .btn-primary {
@@ -466,14 +468,19 @@
   touch-action: pan-y;
 }
 
+.hero-visual {
+  isolation: isolate;
+  clip-path: inset(0);
+}
+
 .hero-cards-stage {
   perspective: 1100px;
+  clip-path: inset(0);
 }
 
 .hero-cards-cluster {
   transform-style: preserve-3d;
   transform: rotateX(6deg) rotateY(-8deg);
-  will-change: transform;
 }
 
 .hero-card-3d,
@@ -530,6 +537,16 @@
   }
 }
 
+@media (max-width: 767px) {
+  nav {
+    transform: translateZ(0);
+  }
+
+  .glass-nav {
+    background: color-mix(in srgb, #111111 88%, transparent);
+  }
+}
+
 @media (max-width: 430px) {
   #hero {
     min-height: auto;
@@ -553,6 +570,12 @@
   #hero .metric-k {
     font-size: 1.25rem;
     line-height: 1.2;
+  }
+
+  #hero .hero-visual,
+  #hero .hero-cards-stage,
+  #hero .canvas-3d {
+    z-index: 0;
   }
 }
 

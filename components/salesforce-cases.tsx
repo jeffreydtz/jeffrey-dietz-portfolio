@@ -87,7 +87,7 @@ function CaseDetailModal({
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
       <button type="button" className="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-label={labels.close} onClick={onClose} />
       <div
         role="dialog"

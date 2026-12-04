@@ -119,7 +119,7 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
 
   return (
     <>
-      <nav className="pointer-events-none fixed top-3 right-3 left-3 z-50 md:top-4">
+      <nav className="pointer-events-none fixed top-3 right-3 left-3 z-[100] isolate md:top-4">
         <div
           className={cn(
             "pointer-events-auto glass-nav mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl px-4 transition-shadow duration-300",

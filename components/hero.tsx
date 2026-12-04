@@ -1,11 +1,12 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import CanvasErrorBoundary from "./canvas-error-boundary"
 import { useLanguage } from "./language-context"
 import ProjectCardsFallback from "./project-cards-fallback"
+import { useClipBelowHeader } from "@/lib/use-clip-below-header"
 import { useCanvasMode } from "@/lib/use-motion-prefs"
 import { getHeroCards } from "@/lib/work"
 
@@ -65,6 +66,8 @@ export default function Hero() {
   const hovered = cards.find((card) => card.id === hoveredId)
   const badges = [t("accentureBadge"), t("experienceBadge"), t("aiBadge"), t("englishBadge")]
   const use3d = canvasMode === "3d"
+  const visualRef = useRef<HTMLDivElement>(null)
+  useClipBelowHeader(visualRef)
 
   return (
     <section
@@ -115,7 +118,7 @@ export default function Hero() {
 
           <div className="relative mx-auto w-full max-w-[640px] lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
             <p className="sr-only">{t("heroCardsA11y")}</p>
-            <div className="relative aspect-[4/3] w-full sm:aspect-square">
+            <div ref={visualRef} className="hero-visual relative aspect-[4/3] w-full sm:aspect-square">
               <div className="pointer-events-none absolute inset-8 rounded-full bg-[radial-gradient(circle_at_50%_50%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent_68%)] blur-3xl" />
               <div className="absolute inset-0">
                 {use3d ? (
