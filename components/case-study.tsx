@@ -55,10 +55,10 @@ export default function CaseStudyView({ study }: { study: CaseStudy }) {
           activeSection={study.kind === "salesforce" ? "salesforce-cases" : "products"}
           setActiveSection={() => undefined}
         />
-        <article className="section-shell pt-28">
+        <article className="section-shell relative z-0 isolate pt-[max(7rem,calc(5.5rem+env(safe-area-inset-top,0px)))]">
           <div className="section-inner max-w-4xl">
             <p className="micro-label mb-6">
-              <Link href="/" className="text-muted-foreground hover:text-foreground">
+              <Link href="/" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground">
                 ← {t("caseStudyBack")}
               </Link>
             </p>
@@ -139,7 +139,7 @@ export default function CaseStudyView({ study }: { study: CaseStudy }) {
                 </a>
               ) : null}
               {study.links.privateRepo ? <span className="chip">{t("privateRepo")}</span> : null}
-              <Link href={`/#${study.homeAnchor}`} className="btn-tertiary ml-2">
+              <Link href={`/#${study.homeAnchor}`} className="btn-tertiary ml-0 inline-flex min-h-11 items-center sm:ml-2">
                 {t("caseStudyHomeLink")}
               </Link>
             </div>

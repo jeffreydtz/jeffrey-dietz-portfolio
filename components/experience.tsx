@@ -77,10 +77,12 @@ export default function Experience() {
           <p className="micro-label mb-4 text-accent">02 · {t("experience")}</p>
           <h2 className="heading-3 mb-4">{t("experienceTitle")}</h2>
           <p className="body-3 mb-12 max-w-[680px] text-lg text-muted-foreground">{t("experienceDescription")}</p>
+        </Reveal>
 
           <div className="grid gap-6">
             {experiences.map((exp) => (
-              <article key={`${exp.company}-${exp.period}`} className="glass-card rounded-2xl p-6 md:p-8">
+              <Reveal key={`${exp.company}-${exp.period}`}>
+              <article className="glass-card rounded-2xl p-5 sm:p-6 md:p-8">
                 <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-center gap-4">
                     {exp.logo ? (
@@ -134,9 +136,9 @@ export default function Experience() {
                   ))}
                 </div>
               </article>
+              </Reveal>
             ))}
           </div>
-        </Reveal>
       </div>
     </section>
   )

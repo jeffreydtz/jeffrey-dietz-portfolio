@@ -377,7 +377,7 @@ export default function ProjectCardsScene({
   return (
     <div ref={ref} className="relative h-full w-full canvas-3d" aria-hidden="true">
       <Canvas
-        dpr={[1, 1.4]}
+        dpr={[1, 1.25]}
         camera={{ position: [0, 0.05, 4.9], fov: 40 }}
         gl={{
           antialias: true,

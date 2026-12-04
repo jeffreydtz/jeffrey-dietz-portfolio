@@ -102,15 +102,15 @@ export default function Hero() {
 
             <p className="micro-label max-w-[680px] text-muted-foreground">{badges.join("  ·  ")}</p>
 
-            <div className="flex flex-wrap items-center gap-6 pt-1 sm:pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1 sm:gap-6 sm:pt-2">
               <button type="button" onClick={() => scrollToSection("salesforce-cases")} className="btn-primary px-6 py-3">
                 {t("viewWork")}
                 <span aria-hidden>→</span>
               </button>
-              <button type="button" onClick={() => scrollToSection("contact")} className="btn-tertiary">
+              <button type="button" onClick={() => scrollToSection("contact")} className="btn-tertiary min-h-11 px-2">
                 {t("getInTouch")}
               </button>
-              <a href="/cv" className="btn-tertiary">
+              <a href="/cv" className="btn-tertiary inline-flex min-h-11 items-center px-2">
                 {t("viewCv")}
               </a>
             </div>
@@ -161,7 +161,7 @@ export default function Hero() {
                     onMouseLeave={() => setHoveredId(null)}
                     onFocus={() => setHoveredId(card.id)}
                     onBlur={() => setHoveredId(null)}
-                    className={`micro-label transition-colors duration-300 focus-visible:outline-none ${
+                    className={`micro-label inline-flex min-h-11 items-center px-1 transition-colors duration-300 focus-visible:outline-none ${
                       active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >

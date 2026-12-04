@@ -23,7 +23,7 @@ export default function Home() {
       <main id="main" className="relative min-h-screen text-foreground">
         <AmbientBackdrop />
         <Navigation activeSection={activeSection} setActiveSection={setActiveSection} />
-        <article itemScope itemType="https://schema.org/ProfilePage">
+        <article className="relative z-0 isolate" itemScope itemType="https://schema.org/ProfilePage">
           <Hero />
           <About />
           <CompaniesMarquee />

@@ -14,7 +14,7 @@ export default function LanguageSwitcher() {
           onClick={() => setLanguage("en")}
           aria-pressed={language === "en"}
           className={cn(
-            "button-sm rounded-md px-3 py-2 transition-colors duration-300 focus-visible:outline-none",
+            "button-sm min-h-11 min-w-11 rounded-md px-3 py-2 transition-colors duration-300 focus-visible:outline-none",
             language === "en" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -25,7 +25,7 @@ export default function LanguageSwitcher() {
           onClick={() => setLanguage("es")}
           aria-pressed={language === "es"}
           className={cn(
-            "button-sm rounded-md px-3 py-2 transition-colors duration-300 focus-visible:outline-none",
+            "button-sm min-h-11 min-w-11 rounded-md px-3 py-2 transition-colors duration-300 focus-visible:outline-none",
             language === "es" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
           )}
         >
