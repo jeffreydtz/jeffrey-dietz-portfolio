@@ -6,12 +6,33 @@ import { usePrefersReducedMotion } from "@/lib/use-motion-prefs"
 import type { HeroCard } from "@/lib/work"
 
 const SLOTS: Array<{ top: string; left: string; rotate: string; z: number; width: string }> = [
-  { top: "4%", left: "2%", rotate: "-14deg", z: 2, width: "46%" },
-  { top: "6%", left: "50%", rotate: "12deg", z: 3, width: "46%" },
-  { top: "36%", left: "22%", rotate: "-3deg", z: 5, width: "52%" },
-  { top: "62%", left: "0%", rotate: "10deg", z: 4, width: "46%" },
-  { top: "64%", left: "50%", rotate: "-9deg", z: 4, width: "46%" },
+  { top: "28%", left: "16%", rotate: "-2deg", z: 6, width: "64%" },
+  { top: "4%", left: "48%", rotate: "12deg", z: 3, width: "44%" },
+  { top: "6%", left: "0%", rotate: "-12deg", z: 3, width: "44%" },
+  { top: "66%", left: "0%", rotate: "9deg", z: 4, width: "44%" },
+  { top: "68%", left: "52%", rotate: "-8deg", z: 4, width: "44%" },
 ]
+
+function SalesforceCloudBackdrop() {
+  return (
+    <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+      <defs>
+        <radialGradient id="heroCloudGlow" cx="50%" cy="48%" r="48%">
+          <stop offset="0%" stopColor="#4f8cff" stopOpacity="0.32" />
+          <stop offset="55%" stopColor="#4f8cff" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#4f8cff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="48" r="42" fill="url(#heroCloudGlow)" />
+      <g fill="#4f8cff" opacity="0.38">
+        <ellipse cx="50" cy="48" rx="18" ry="12" />
+        <ellipse cx="36" cy="50" rx="13" ry="10" />
+        <ellipse cx="64" cy="50" rx="12" ry="9.5" />
+        <ellipse cx="50" cy="56" rx="16" ry="9" />
+      </g>
+    </svg>
+  )
+}
 
 export default function ProjectCardsFallback({
   cards,
@@ -78,33 +99,37 @@ export default function ProjectCardsFallback({
 
   if (reducedMotion) {
     return (
-      <div className="grid h-full grid-cols-2 gap-3">
-        {cards.slice(0, 4).map((card) => (
-          <button
-            key={card.id}
-            type="button"
-            onClick={() => onSelect(card.href)}
-            onMouseEnter={() => onHover(card.id)}
-            onMouseLeave={() => onHover(null)}
-            onFocus={() => onHover(card.id)}
-            onBlur={() => onHover(null)}
-            className="hero-card-static group overflow-hidden rounded-xl border border-white/10 text-left"
-          >
-            <ProjectVisual
-              title={card.title}
-              tagline={card.tagline}
-              accent={card.accent}
-              screenshot={card.screenshot}
-              technologies={card.technologies}
-            />
-          </button>
-        ))}
+      <div className="relative h-full">
+        <SalesforceCloudBackdrop />
+        <div className="relative grid h-full grid-cols-2 gap-3">
+          {cards.slice(0, 4).map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onSelect(card.href)}
+              onMouseEnter={() => onHover(card.id)}
+              onMouseLeave={() => onHover(null)}
+              onFocus={() => onHover(card.id)}
+              onBlur={() => onHover(null)}
+              className="hero-card-static group overflow-hidden rounded-xl border border-white/10 text-left"
+            >
+              <ProjectVisual
+                title={card.title}
+                tagline={card.tagline}
+                accent={card.accent}
+                screenshot={card.screenshot}
+                technologies={card.technologies}
+              />
+            </button>
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
     <div ref={stageRef} className="hero-cards-stage relative h-full w-full">
+      <SalesforceCloudBackdrop />
       <div ref={clusterRef} className="hero-cards-cluster absolute inset-0">
         {cards.map((card, index) => {
           const slot = SLOTS[index]

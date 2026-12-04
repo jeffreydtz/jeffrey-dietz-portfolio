@@ -8,19 +8,136 @@ import { useInView } from "@/lib/use-in-view"
 import { usePrefersReducedMotion } from "@/lib/use-motion-prefs"
 import type { HeroCard } from "@/lib/work"
 
-const CARD_W = 1.62
-const CARD_H = 1.02
+const CARD_W = 1.38
+const CARD_H = 0.86
+const ACCENT = "#4f8cff"
+const CORE = "#f4f7ff"
+const DUST = "#8fb4ff"
 
 const SLOTS: Array<{
   position: [number, number, number]
   rotation: [number, number, number]
 }> = [
-  { position: [-1.18, 0.72, 0.12], rotation: [0.1, -0.34, -0.05] },
-  { position: [1.08, 0.82, -0.38], rotation: [-0.08, 0.36, 0.05] },
-  { position: [0.02, -0.02, 0.58], rotation: [0.03, 0.06, -0.02] },
-  { position: [-1.08, -0.78, -0.18], rotation: [0.1, -0.22, 0.04] },
-  { position: [1.16, -0.68, 0.08], rotation: [-0.09, 0.26, -0.04] },
+  { position: [0.02, 0.08, 1.05], rotation: [0.02, 0.06, -0.01] },
+  { position: [1.32, 0.82, -0.28], rotation: [-0.08, 0.34, 0.05] },
+  { position: [-1.28, 0.78, 0.02], rotation: [0.1, -0.32, -0.05] },
+  { position: [-1.18, -0.82, 0.12], rotation: [0.1, -0.2, 0.04] },
+  { position: [1.22, -0.78, 0.18], rotation: [-0.09, 0.24, -0.04] },
 ]
+
+function mulberry(seed: number) {
+  let s = seed
+  return () => {
+    s = (s * 16807) % 2147483647
+    return (s - 1) / 2147483646
+  }
+}
+
+function gaussianSphere(count: number, radius: number, seed: number, origin: [number, number, number] = [0, 0, 0]) {
+  const positions = new Float32Array(count * 3)
+  const rand = mulberry(seed)
+  for (let i = 0; i < count; i += 1) {
+    const u = rand()
+    const v = rand()
+    const theta = u * Math.PI * 2
+    const phi = Math.acos(2 * v - 1)
+    const r = radius * Math.pow(rand(), 0.45)
+    positions[i * 3] = origin[0] + r * Math.sin(phi) * Math.cos(theta)
+    positions[i * 3 + 1] = origin[1] + r * Math.sin(phi) * Math.sin(theta)
+    positions[i * 3 + 2] = origin[2] + r * Math.cos(phi)
+  }
+  return positions
+}
+
+/** Three-lobe particle cloud, close to the Salesforce mark. */
+function salesforceCloud(count: number, seed: number, scale = 1) {
+  const lobes: Array<{ origin: [number, number, number]; radius: number; share: number }> = [
+    { origin: [0, 0.1 * scale, 0], radius: 0.58 * scale, share: 0.34 },
+    { origin: [-0.52 * scale, -0.04 * scale, 0.06 * scale], radius: 0.44 * scale, share: 0.24 },
+    { origin: [0.5 * scale, 0, -0.05 * scale], radius: 0.42 * scale, share: 0.22 },
+    { origin: [0.04 * scale, -0.32 * scale, 0.03 * scale], radius: 0.4 * scale, share: 0.2 },
+  ]
+  const positions = new Float32Array(count * 3)
+  let written = 0
+  lobes.forEach((lobe, index) => {
+    const remaining = count - written
+    const n =
+      index === lobes.length - 1 ? remaining : Math.min(remaining, Math.max(0, Math.round(count * lobe.share)))
+    if (n <= 0) return
+    const chunk = gaussianSphere(n, lobe.radius, seed + index * 17, lobe.origin)
+    positions.set(chunk, written * 3)
+    written += n
+  })
+  return positions
+}
+
+function PointCloud({
+  positions,
+  color,
+  size,
+  opacity = 0.85,
+}: {
+  positions: Float32Array
+  color: string
+  size: number
+  opacity?: number
+}) {
+  const geom = useMemo(() => {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.BufferAttribute(positions, 3))
+    return g
+  }, [positions])
+
+  return (
+    <points geometry={geom}>
+      <pointsMaterial
+        color={color}
+        size={size}
+        sizeAttenuation
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  )
+}
+
+function SalesforceCloudCore({ reducedMotion }: { reducedMotion: boolean }) {
+  const group = useRef<THREE.Group>(null)
+  const corePts = useMemo(() => salesforceCloud(900, 13, 1.15), [])
+  const haloPts = useMemo(() => salesforceCloud(360, 97, 1.7), [])
+
+  useFrame((state) => {
+    if (!group.current || reducedMotion) return
+    const t = state.clock.elapsedTime
+    group.current.rotation.y = t * 0.08
+    group.current.rotation.x = Math.sin(t * 0.14) * 0.08
+  })
+
+  return (
+    <group ref={group} position={[0, -0.02, -0.35]}>
+      <PointCloud positions={haloPts} color={DUST} size={0.022} opacity={0.28} />
+      <PointCloud positions={corePts} color={CORE} size={0.03} opacity={0.82} />
+      <mesh position={[0, 0.08, 0]}>
+        <sphereGeometry args={[0.11, 16, 16]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.55} />
+      </mesh>
+      <mesh position={[-0.42, 0, 0.04]}>
+        <sphereGeometry args={[0.09, 16, 16]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.28} />
+      </mesh>
+      <mesh position={[0.4, 0.02, -0.04]}>
+        <sphereGeometry args={[0.085, 16, 16]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.28} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.55, 16, 16]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.06} />
+      </mesh>
+    </group>
+  )
+}
 
 function hexToRgb(hex: string): [number, number, number] {
   const raw = hex.replace("#", "")
@@ -214,7 +331,8 @@ function Scene({
   return (
     <>
       <ambientLight intensity={0.85} />
-      <pointLight position={[2.4, 1.8, 3]} intensity={0.45} color="#4f8cff" />
+      <pointLight position={[2.4, 1.8, 3]} intensity={0.55} color={ACCENT} />
+      <SalesforceCloudCore reducedMotion={reducedMotion} />
       <group ref={group}>
         {cards.map((card, index) => {
           const slot = SLOTS[index]
@@ -260,7 +378,7 @@ export default function ProjectCardsScene({
     <div ref={ref} className="relative h-full w-full canvas-3d" aria-hidden="true">
       <Canvas
         dpr={[1, 1.4]}
-        camera={{ position: [0, 0.05, 4.6], fov: 40 }}
+        camera={{ position: [0, 0.05, 4.9], fov: 40 }}
         gl={{
           antialias: true,
           alpha: true,

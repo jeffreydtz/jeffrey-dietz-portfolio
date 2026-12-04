@@ -135,7 +135,10 @@ export default function Products() {
           <p className="body-3 mb-12 max-w-[680px] text-lg text-muted-foreground">{t("personalProjectsDescription")}</p>
 
           <div className="grid gap-8 lg:grid-cols-2">
-            {featuredProducts.map((project) => (
+            {[
+              ...featuredProducts.filter((project) => project.id === "salesforce-content-bot"),
+              ...featuredProducts.filter((project) => project.id !== "salesforce-content-bot"),
+            ].map((project) => (
               <ProductCard key={project.id} product={project} featured={Boolean(project.featured)} />
             ))}
           </div>

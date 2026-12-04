@@ -66,12 +66,42 @@ function requireSalesforceCase(id: string): SalesforceCase {
 const zarix = requireProduct("zarix")
 const matilda = requireProduct("matilda-pos")
 const beproplayer = requireProduct("beproplayer")
-const blog = requireProduct("jeffrey-blog")
+const contentBot = requireProduct("salesforce-content-bot")
 const agentforce = requireSalesforceCase("agentforce-multi-agent")
 const zarixThesisEn = zarix.en.features.find((item) => item.toLowerCase().includes("thesis")) ?? zarix.en.status
 const zarixThesisEs = zarix.es.features.find((item) => item.toLowerCase().includes("tesis")) ?? zarix.es.status
 
 export const caseStudies: CaseStudy[] = [
+  {
+    slug: "agentforce-orchestrator",
+    kind: "salesforce",
+    sourceId: agentforce.id,
+    accent: "#00a1e0",
+    technologies: agentforce.stack,
+    links: {},
+    homeAnchor: "salesforce-cases",
+    todos: [],
+    en: {
+      title: agentforce.en.title,
+      tagline: agentforce.en.client,
+      client: agentforce.en.client,
+      badge: agentforce.en.badge,
+      problem: agentforce.en.problem,
+      approach: agentforce.en.approach,
+      designDecisions: agentforce.en.designDecisions,
+      outcome: agentforce.en.outcome,
+    },
+    es: {
+      title: agentforce.es.title,
+      tagline: agentforce.es.client,
+      client: agentforce.es.client,
+      badge: agentforce.es.badge,
+      problem: agentforce.es.problem,
+      approach: agentforce.es.approach,
+      designDecisions: agentforce.es.designDecisions,
+      outcome: agentforce.es.outcome,
+    },
+  },
   {
     slug: "zarix",
     kind: "product",
@@ -110,36 +140,6 @@ export const caseStudies: CaseStudy[] = [
       approachItems: zarix.es.features,
       designDecisions: "",
       outcome: `${zarix.es.status}. ${zarixThesisEs}`,
-    },
-  },
-  {
-    slug: "agentforce-orchestrator",
-    kind: "salesforce",
-    sourceId: agentforce.id,
-    accent: "#00a1e0",
-    technologies: agentforce.stack,
-    links: {},
-    homeAnchor: "salesforce-cases",
-    todos: [],
-    en: {
-      title: agentforce.en.title,
-      tagline: agentforce.en.client,
-      client: agentforce.en.client,
-      badge: agentforce.en.badge,
-      problem: agentforce.en.problem,
-      approach: agentforce.en.approach,
-      designDecisions: agentforce.en.designDecisions,
-      outcome: agentforce.en.outcome,
-    },
-    es: {
-      title: agentforce.es.title,
-      tagline: agentforce.es.client,
-      client: agentforce.es.client,
-      badge: agentforce.es.badge,
-      problem: agentforce.es.problem,
-      approach: agentforce.es.approach,
-      designDecisions: agentforce.es.designDecisions,
-      outcome: agentforce.es.outcome,
     },
   },
   {
@@ -197,6 +197,29 @@ const HERO_ITEMS: Array<{
   status: { en: string; es: string }
 }> = [
   {
+    id: agentforce.id,
+    slug: "agentforce-orchestrator",
+    kind: "salesforce",
+    accent: "#00a1e0",
+    technologies: agentforce.stack,
+    href: "/work/agentforce-orchestrator",
+    title: { en: agentforce.en.title, es: agentforce.es.title },
+    tagline: { en: agentforce.en.client, es: agentforce.es.client },
+    status: { en: agentforce.en.badge, es: agentforce.es.badge },
+  },
+  {
+    id: contentBot.id,
+    slug: contentBot.id,
+    kind: "product",
+    accent: contentBot.accent,
+    screenshot: contentBot.screenshot,
+    technologies: contentBot.technologies,
+    href: "/#product-salesforce-content-bot",
+    title: { en: contentBot.en.title, es: contentBot.es.title },
+    tagline: { en: contentBot.en.tagline, es: contentBot.es.tagline },
+    status: { en: contentBot.en.status, es: contentBot.es.status },
+  },
+  {
     id: zarix.id,
     slug: "zarix",
     kind: "product",
@@ -207,17 +230,6 @@ const HERO_ITEMS: Array<{
     title: { en: zarix.en.title, es: zarix.es.title },
     tagline: { en: zarix.en.tagline, es: zarix.es.tagline },
     status: { en: zarix.en.status, es: zarix.es.status },
-  },
-  {
-    id: agentforce.id,
-    slug: "agentforce-orchestrator",
-    kind: "salesforce",
-    accent: "#00a1e0",
-    technologies: agentforce.stack,
-    href: "/work/agentforce-orchestrator",
-    title: { en: agentforce.en.title, es: agentforce.es.title },
-    tagline: { en: agentforce.en.client, es: agentforce.es.client },
-    status: { en: agentforce.en.badge, es: agentforce.es.badge },
   },
   {
     id: matilda.id,
@@ -242,18 +254,6 @@ const HERO_ITEMS: Array<{
     title: { en: beproplayer.en.title, es: beproplayer.es.title },
     tagline: { en: beproplayer.en.tagline, es: beproplayer.es.tagline },
     status: { en: beproplayer.en.status, es: beproplayer.es.status },
-  },
-  {
-    id: blog.id,
-    slug: blog.id,
-    kind: "product",
-    accent: blog.accent,
-    screenshot: blog.screenshot,
-    technologies: blog.technologies,
-    href: "/#product-jeffrey-blog",
-    title: { en: blog.en.title, es: blog.es.title },
-    tagline: { en: blog.en.tagline, es: blog.es.tagline },
-    status: { en: blog.en.status, es: blog.es.status },
   },
 ]
 

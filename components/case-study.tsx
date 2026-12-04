@@ -47,7 +47,10 @@ export default function CaseStudyView({ study }: { study: CaseStudy }) {
       <SkipToContent />
       <main id="main" className="relative min-h-screen text-foreground">
         <AmbientBackdrop />
-        <Navigation activeSection="products" setActiveSection={() => undefined} />
+        <Navigation
+          activeSection={study.kind === "salesforce" ? "salesforce-cases" : "products"}
+          setActiveSection={() => undefined}
+        />
         <article className="section-shell pt-28">
           <div className="section-inner max-w-4xl">
             <p className="micro-label mb-6">
