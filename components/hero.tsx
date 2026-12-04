@@ -2,12 +2,14 @@
 
 import dynamic from "next/dynamic"
 import { useCallback, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
+import CanvasErrorBoundary from "./canvas-error-boundary"
 import { useLanguage } from "./language-context"
-import OrchestratorFallback from "./orchestrator-fallback"
+import ProjectCardsFallback from "./project-cards-fallback"
 import { useCanvasMode } from "@/lib/use-motion-prefs"
-import type { CloudNodeDef } from "@/lib/cloud-nodes"
+import { getHeroCards } from "@/lib/work"
 
-const OrchestratorCloud = dynamic(() => import("./three/OrchestratorCloud"), {
+const ProjectCardsScene = dynamic(() => import("./three/ProjectCardsScene"), {
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 })
@@ -36,29 +38,31 @@ const MARQUEE_ITEMS = [
 ]
 
 export default function Hero() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const router = useRouter()
   const canvasMode = useCanvasMode()
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const cards = useMemo(() => getHeroCards(language), [language])
 
   const scrollToSection = useCallback((id: string) => {
     const element = document.getElementById(id)
     element?.scrollIntoView({ behavior: "smooth" })
   }, [])
 
-  const cloudNodes: CloudNodeDef[] = useMemo(
-    () => [
-      { id: "apex", label: "Apex", hint: t("cloudNodeApexHint"), target: "skills" },
-      { id: "lwc", label: "LWC", hint: t("cloudNodeLwcHint"), target: "skills" },
-      { id: "flows", label: "Flows", hint: t("cloudNodeFlowsHint"), target: "skills" },
-      { id: "agentforce", label: "Agentforce", hint: t("cloudNodeAgentforceHint"), target: "skills" },
-      { id: "apis", label: "APIs", hint: t("cloudNodeApisHint"), target: "salesforce-cases" },
-    ],
-    [t],
+  const openCard = useCallback(
+    (href: string) => {
+      if (href.startsWith("/#")) {
+        scrollToSection(href.slice(2))
+        return
+      }
+      router.push(href)
+    },
+    [router, scrollToSection],
   )
 
-  const visualNodes = cloudNodes.filter((node) => node.id !== "agentforce")
-  const hovered = cloudNodes.find((node) => node.id === hoveredNode)
+  const hovered = cards.find((card) => card.id === hoveredId)
   const badges = [t("accentureBadge"), t("experienceBadge"), t("aiBadge"), t("englishBadge")]
+  const use3d = canvasMode === "3d"
 
   return (
     <section
@@ -110,51 +114,61 @@ export default function Hero() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[640px] lg:col-span-6">
-            <p className="sr-only">{t("cloudA11y")}</p>
-            <div className="relative aspect-square w-full">
+            <p className="sr-only">{t("heroCardsA11y")}</p>
+            <div className="relative aspect-[4/3] w-full sm:aspect-square">
               <div className="pointer-events-none absolute inset-8 rounded-full bg-[radial-gradient(circle_at_50%_50%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent_68%)] blur-3xl" />
               <div className="absolute inset-0">
-                <OrchestratorFallback
-                  nodes={visualNodes}
-                  hoveredId={hoveredNode}
-                  onNodeHover={setHoveredNode}
-                  onNodeSelect={(_id, target) => scrollToSection(target)}
-                />
-                {canvasMode === "3d" ? (
-                  <div className="absolute inset-0">
-                    <OrchestratorCloud
-                      nodes={visualNodes}
-                      hoveredId={hoveredNode}
-                      onNodeHover={setHoveredNode}
-                      onNodeSelect={(_id, target) => scrollToSection(target)}
+                {use3d ? (
+                  <CanvasErrorBoundary
+                    fallback={
+                      <ProjectCardsFallback
+                        cards={cards}
+                        hoveredId={hoveredId}
+                        onHover={setHoveredId}
+                        onSelect={openCard}
+                      />
+                    }
+                  >
+                    <ProjectCardsScene
+                      cards={cards}
+                      hoveredId={hoveredId}
+                      onHover={setHoveredId}
+                      onSelect={openCard}
                     />
-                  </div>
-                ) : null}
+                  </CanvasErrorBoundary>
+                ) : (
+                  <ProjectCardsFallback
+                    cards={cards}
+                    hoveredId={hoveredId}
+                    onHover={setHoveredId}
+                    onSelect={openCard}
+                  />
+                )}
               </div>
             </div>
             <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {cloudNodes.map((node) => {
-                const active = hoveredNode === node.id
+              {cards.map((card) => {
+                const active = hoveredId === card.id
                 return (
                   <button
-                    key={node.id}
+                    key={card.id}
                     type="button"
-                    onClick={() => scrollToSection(node.target)}
-                    onMouseEnter={() => setHoveredNode(node.id)}
-                    onMouseLeave={() => setHoveredNode(null)}
-                    onFocus={() => setHoveredNode(node.id)}
-                    onBlur={() => setHoveredNode(null)}
+                    onClick={() => openCard(card.href)}
+                    onMouseEnter={() => setHoveredId(card.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    onFocus={() => setHoveredId(card.id)}
+                    onBlur={() => setHoveredId(null)}
                     className={`micro-label transition-colors duration-300 focus-visible:outline-none ${
                       active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {node.label}
+                    {card.title}
                   </button>
                 )
               })}
             </div>
             <p className="micro-label mt-2 text-center text-muted-foreground/80">
-              {hovered ? hovered.hint : canvasMode === "3d" ? t("cloudHintDesktop") : t("cloudHintMobile")}
+              {hovered ? hovered.tagline : use3d ? t("heroCardsHintDesktop") : t("heroCardsHintMobile")}
             </p>
           </div>
         </div>

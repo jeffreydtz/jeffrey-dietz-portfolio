@@ -1,58 +1,22 @@
 "use client"
 
+import Link from "next/link"
 import { useLanguage } from "./language-context"
+import ProjectVisual from "./project-visual"
 import Reveal from "./reveal"
 import { earlyWork, featuredProducts, moreProducts, type Product } from "@/lib/products"
-
-function BrowserFrame({
-  src,
-  alt,
-  href,
-  domain,
-}: {
-  src: string
-  alt: string
-  href?: string
-  domain?: string
-}) {
-  const frame = (
-    <div className="overflow-hidden rounded-xl border border-border bg-background/80">
-      <div className="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-2">
-        <span className="flex gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#313131]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#313131]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#313131]" />
-        </span>
-        {domain ? (
-          <span className="micro-label ml-2 flex-1 truncate rounded-md bg-background/60 px-3 py-1 text-center text-muted-foreground">
-            {domain}
-          </span>
-        ) : null}
-      </div>
-      <div className="overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element -- local screenshots, object-top crop */}
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          className="aspect-[16/10] max-h-[480px] w-full object-cover object-top"
-        />
-      </div>
-    </div>
-  )
-  return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={alt}>
-      {frame}
-    </a>
-  ) : (
-    frame
-  )
-}
+import { caseStudySlugForProduct } from "@/lib/work"
 
 function ProductLinks({ product }: { product: Product }) {
   const { t } = useLanguage()
+  const caseStudySlug = caseStudySlugForProduct(product.id)
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {caseStudySlug ? (
+        <Link href={`/work/${caseStudySlug}`} className="btn-ghost">
+          {t("viewCaseStudy")}
+        </Link>
+      ) : null}
       {product.links.live ? (
         <a
           href={product.links.live}
@@ -80,6 +44,85 @@ function ProductLinks({ product }: { product: Product }) {
   )
 }
 
+function ProductCard({
+  product,
+  featured = false,
+}: {
+  product: Product
+  featured?: boolean
+}) {
+  const { language } = useLanguage()
+  const content = product[language]
+  const caseStudySlug = caseStudySlugForProduct(product.id)
+  const visual = (
+    <ProjectVisual
+      title={content.title}
+      tagline={content.tagline}
+      accent={product.accent}
+      screenshot={product.screenshot}
+      technologies={product.technologies}
+      className={featured ? "h-full min-h-[240px]" : undefined}
+    />
+  )
+
+  return (
+    <article
+      id={`product-${product.id}`}
+      className={`project-card group glass-card scroll-mt-24 overflow-hidden rounded-2xl ${featured ? "lg:col-span-2" : ""}`}
+    >
+      <div className={featured ? "grid lg:grid-cols-2" : ""}>
+        {caseStudySlug ? (
+          <Link href={`/work/${caseStudySlug}`} className="block overflow-hidden" aria-label={content.title}>
+            {visual}
+          </Link>
+        ) : product.links.live ? (
+          <a
+            href={product.links.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden"
+            aria-label={content.title}
+          >
+            {visual}
+          </a>
+        ) : (
+          <div className="overflow-hidden">{visual}</div>
+        )}
+        <div className={`p-6 sm:p-8 ${featured ? "flex flex-col justify-center" : ""}`}>
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h3 className={featured ? "heading-5" : "title-1"}>{content.title}</h3>
+              <p className="title-4 mt-1 text-muted-foreground">{content.tagline}</p>
+            </div>
+            <span className="chip">{content.status}</span>
+          </div>
+          <p className="body-6 mb-6 text-muted-foreground">{content.description}</p>
+          {content.features.length > 0 ? (
+            <ul className={`mb-6 ${featured ? "grid gap-2 md:grid-cols-2" : "space-y-2"}`}>
+              {content.features.map((feature) => (
+                <li key={feature} className="body-6 flex items-start gap-3 text-muted-foreground">
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mb-6">
+            <ProductLinks product={product} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {product.technologies.map((tech) => (
+              <span key={tech} className="chip">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 export default function Products() {
   const { t, language } = useLanguage()
 
@@ -92,92 +135,18 @@ export default function Products() {
           <p className="body-3 mb-12 max-w-[680px] text-lg text-muted-foreground">{t("personalProjectsDescription")}</p>
 
           <div className="grid gap-8 lg:grid-cols-2">
-            {featuredProducts.map((project) => {
-              const content = project[language]
-              return (
-                <article
-                  key={project.id}
-                  className={`glass-card rounded-2xl p-8 ${project.featured ? "lg:col-span-2" : ""}`}
-                >
-                  {project.screenshot ? (
-                    <div className="mb-8">
-                      <BrowserFrame
-                        src={project.screenshot}
-                        alt={`${content.title} — ${content.tagline}`}
-                        href={project.links.live}
-                        domain={project.links.live?.replace(/^https?:\/\//, "")}
-                      />
-                    </div>
-                  ) : null}
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <h3 className="heading-5">{content.title}</h3>
-                      <p className="title-4 mt-1 text-muted-foreground">{content.tagline}</p>
-                    </div>
-                    <span className="chip">{content.status}</span>
-                  </div>
-                  <p className="body-6 mb-6 text-muted-foreground">{content.description}</p>
-                  {content.features.length > 0 ? (
-                    <ul className={`mb-6 gap-2 ${project.featured ? "grid gap-x-8 md:grid-cols-2" : "space-y-2"}`}>
-                      {content.features.map((feature) => (
-                        <li key={feature} className="body-6 flex items-start gap-3 text-muted-foreground">
-                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <div className="mb-6">
-                    <ProductLinks product={project} />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {project.technologies.map((tech) => (
-                      <span key={tech} className="chip">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              )
-            })}
+            {featuredProducts.map((project) => (
+              <ProductCard key={project.id} product={project} featured={Boolean(project.featured)} />
+            ))}
           </div>
 
           <div className="mt-20">
             <h3 className="heading-4 mb-3">{t("sideProjectsTitle")}</h3>
             <p className="body-6 mb-10 max-w-[680px] text-muted-foreground">{t("sideProjectsDescription")}</p>
             <div className="grid gap-6 sm:grid-cols-2">
-              {moreProducts.map((project) => {
-                const content = project[language]
-                return (
-                  <article key={project.id} className="glass-card overflow-hidden rounded-2xl">
-                    {project.screenshot ? (
-                      <div className="p-6 pb-0">
-                        <BrowserFrame
-                          src={project.screenshot}
-                          alt={`${content.title} — ${content.tagline}`}
-                          href={project.links.live}
-                          domain={project.links.live?.replace(/^https?:\/\//, "")}
-                        />
-                      </div>
-                    ) : null}
-                    <div className="p-6">
-                      <h4 className="title-1">{content.title}</h4>
-                      <p className="title-4 mt-1 mb-3 text-muted-foreground">{content.tagline}</p>
-                      <p className="body-6 mb-4 text-muted-foreground">{content.description}</p>
-                      <div className="mb-4">
-                        <ProductLinks product={project} />
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {project.technologies.map((tech) => (
-                          <span key={tech} className="chip">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </article>
-                )
-              })}
+              {moreProducts.map((project) => (
+                <ProductCard key={project.id} product={project} />
+              ))}
             </div>
           </div>
 
@@ -193,10 +162,19 @@ export default function Products() {
                     href={project.links.code}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass-card rounded-xl p-4"
+                    className="project-card glass-card overflow-hidden rounded-xl"
                   >
-                    <p className="title-3">{content.title}</p>
-                    <p className="caption-4 mt-1 text-muted-foreground">{content.tagline}</p>
+                    <ProjectVisual
+                      title={content.title}
+                      tagline={content.tagline}
+                      accent={project.accent}
+                      technologies={project.technologies}
+                      className="aspect-[16/9]"
+                    />
+                    <div className="p-4">
+                      <p className="title-3">{content.title}</p>
+                      <p className="caption-4 mt-1 text-muted-foreground">{content.tagline}</p>
+                    </div>
                   </a>
                 )
               })}
