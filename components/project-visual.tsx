@@ -19,13 +19,17 @@ export default function ProjectVisual({
 }: ProjectVisualProps) {
   if (screenshot) {
     return (
-      <div className={cn("project-visual relative overflow-hidden bg-[#0c0c0c]", className)}>
+      <div className={cn("project-visual relative aspect-[16/10] overflow-hidden bg-[#0c0c0c]", className)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- local screenshots, object-top crop */}
         <img
           src={screenshot}
           alt=""
+          width={1600}
+          height={1000}
           loading="lazy"
-          className="aspect-[16/10] h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+          decoding="async"
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
         />
       </div>
     )
@@ -47,6 +51,7 @@ export default function ProjectVisual({
           backgroundImage: `linear-gradient(to right, color-mix(in srgb, ${accent} 22%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, ${accent} 22%, transparent) 1px, transparent 1px)`,
           backgroundSize: "28px 28px",
           maskImage: "radial-gradient(ellipse at 30% 20%, black 0%, transparent 72%)",
+          WebkitMaskImage: "radial-gradient(ellipse at 30% 20%, black 0%, transparent 72%)",
         }}
       />
       <div

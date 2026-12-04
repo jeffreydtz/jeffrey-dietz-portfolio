@@ -128,14 +128,15 @@ export default function Skills() {
               </div>
             ) : null}
           </div>
+        </Reveal>
 
           <div className="space-y-6">
             {skillCategories.map((category) => (
+              <Reveal key={category.category}>
               <div
-                key={category.category}
-                className={`glass-card space-y-4 rounded-2xl p-6 md:p-8 ${category.highlight ? "shadow-[0_0_40px_-20px_var(--glow)]" : ""}`}
+                className={`glass-card space-y-4 rounded-2xl p-5 sm:p-6 md:p-8 ${category.highlight ? "shadow-[0_0_40px_-20px_var(--glow)]" : ""}`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <h3 className="title-1">{category.category}</h3>
                   {category.highlight ? <span className="chip ml-auto text-accent">{t("newBadge")}</span> : null}
                 </div>
@@ -147,9 +148,9 @@ export default function Skills() {
                   ))}
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
-        </Reveal>
       </div>
     </section>
   )

@@ -121,6 +121,8 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -130,7 +132,15 @@
     background-image:
       radial-gradient(1100px 520px at 8% -8%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 62%),
       radial-gradient(800px 480px at 100% 0%, rgba(255, 255, 255, 0.025), transparent 58%);
-    background-attachment: fixed;
+    background-attachment: scroll;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      background-attachment: fixed;
+    }
   }
 
   ::selection {
@@ -286,7 +296,30 @@
   }
 
   .section-shell {
-    @apply relative overflow-hidden px-4 py-16 sm:px-6 md:py-24 lg:px-8;
+    @apply relative overflow-x-clip px-4 py-14 sm:px-6 sm:py-16 md:py-24 lg:px-8;
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    padding-top: max(5.75rem, calc(4.75rem + env(safe-area-inset-top, 0px)));
+  }
+
+  @media (min-width: 640px) {
+    .section-shell {
+      padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .section-shell {
+      padding-top: 6rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .section-shell {
+      padding-left: max(2rem, env(safe-area-inset-left, 0px));
+      padding-right: max(2rem, env(safe-area-inset-right, 0px));
+    }
   }
 
   .section-inner {
@@ -336,7 +369,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-base font-semibold text-accent-foreground;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-base font-semibold text-accent-foreground;
     box-shadow: 0 0 20px -12px var(--glow);
     transition:
       transform 500ms var(--ease-out-premium),
@@ -354,7 +387,7 @@
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-transparent px-3 py-2 text-sm font-semibold text-foreground;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-transparent px-3 py-2 text-sm font-semibold text-foreground;
     transition:
       transform 500ms var(--ease-out-premium),
       border-color 300ms var(--ease-out-premium),
@@ -371,7 +404,7 @@
   }
 
   .btn-tertiary {
-    @apply inline-flex items-center text-sm font-semibold text-muted-foreground;
+    @apply inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground;
     transition: color 300ms var(--ease-out-premium);
   }
 
@@ -537,13 +570,42 @@
   }
 }
 
+nav {
+  transform: translateZ(0);
+}
+
 @media (max-width: 767px) {
-  nav {
-    transform: translateZ(0);
-  }
 
   .glass-nav {
     background: color-mix(in srgb, #111111 88%, transparent);
+  }
+
+  .heading-3 {
+    font-size: 1.875rem;
+    line-height: 1.2;
+  }
+
+  .heading-4 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .heading-5 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .body-3 {
+    line-height: 1.55;
+  }
+
+  .body-6 {
+    line-height: 1.5;
+  }
+
+  .hero-card-3d,
+  .hero-card-static {
+    min-height: 44px;
   }
 }
 
@@ -551,13 +613,13 @@
   #hero {
     min-height: auto;
     align-items: flex-start;
-    padding-top: 7.5rem;
-    overflow-x: hidden;
+    padding-top: max(6.5rem, calc(4.5rem + env(safe-area-inset-top, 0px)));
+    overflow-x: clip;
   }
 
   #hero .hero-heading {
     font-size: 2.25rem;
-    line-height: 1.1;
+    line-height: 1.15;
   }
 
   #hero .hero-stats {

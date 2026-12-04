@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import LanguageSwitcher from "./language-switcher"
 import { useLanguage } from "./language-context"
@@ -26,7 +26,7 @@ export function SkipToContent() {
   return (
     <a
       href="#main"
-      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-foreground"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-foreground"
     >
       {t("skipToContent")}
     </a>
@@ -41,6 +41,8 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
   const router = useRouter()
   const isHome = pathname === "/"
   const scrolled = !isHome || heroLeft
+  const hamburgerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   const sections = useMemo(
     () => [
@@ -90,10 +92,49 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
   }, [isHome, setActiveSection])
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = isOpen ? "hidden" : ""
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = previousOverflow
     }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const menu = menuRef.current
+    const first = menu?.querySelector<HTMLElement>("button")
+    first?.focus()
+
+    const focusables = () => {
+      const items = [
+        hamburgerRef.current,
+        ...Array.from(menuRef.current?.querySelectorAll<HTMLElement>("button") ?? []),
+      ].filter((node): node is HTMLButtonElement => Boolean(node))
+      return items
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        setIsOpen(false)
+        hamburgerRef.current?.focus()
+        return
+      }
+      if (event.key !== "Tab") return
+      const nodes = focusables()
+      if (nodes.length === 0) return
+      const current = document.activeElement
+      const index = nodes.findIndex((node) => node === current)
+      const nextIndex = event.shiftKey
+        ? (index <= 0 ? nodes.length - 1 : index - 1)
+        : (index === nodes.length - 1 || index === -1 ? 0 : index + 1)
+      event.preventDefault()
+      nodes[nextIndex]?.focus()
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
   }, [isOpen])
 
   const handleNavClick = (sectionId: string) => {
@@ -119,14 +160,19 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
 
   return (
     <>
-      <nav className="pointer-events-none fixed top-3 right-3 left-3 z-[100] isolate md:top-4">
+      <nav className="pointer-events-none fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-[120] isolate md:top-4">
         <div
           className={cn(
-            "pointer-events-auto glass-nav mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl px-4 transition-shadow duration-300",
+            "pointer-events-auto glass-nav mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl px-3 sm:px-4 transition-shadow duration-300",
             scrolled && "shadow-[0_16px_48px_-24px_rgba(0,0,0,0.8)]",
           )}
         >
-          <button type="button" onClick={handleHomeClick} className="group shrink-0" aria-label="Home">
+          <button
+            type="button"
+            onClick={handleHomeClick}
+            className="group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
+            aria-label="JD Home"
+          >
             <span className="heading-6 tracking-tight text-foreground">JD</span>
           </button>
 
@@ -138,7 +184,7 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
                 onClick={() => handleNavClick(section.id)}
                 aria-current={activeSection === section.id ? "true" : undefined}
                 className={cn(
-                  "title-4 rounded-lg px-3 py-2 transition-colors duration-300 focus-visible:outline-none",
+                  "title-4 min-h-11 rounded-lg px-3 py-2 transition-colors duration-300 focus-visible:outline-none",
                   activeSection === section.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -151,27 +197,29 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
           <div className="flex items-center gap-2 lg:hidden">
             <LanguageSwitcher />
             <button
+              ref={hamburgerRef}
               type="button"
               onClick={() => setIsOpen((open) => !open)}
-              className="relative h-10 w-10 rounded-lg"
-              aria-label="Toggle menu"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
               aria-expanded={isOpen}
+              aria-controls="mobile-nav"
             >
               <span
                 className={cn(
-                  "absolute top-3 left-2 h-0.5 w-6 bg-foreground transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  "absolute top-[14px] left-2.5 h-0.5 w-6 bg-foreground transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   isOpen && "translate-y-1.5 rotate-45",
                 )}
               />
               <span
                 className={cn(
-                  "absolute top-[19px] left-2 h-0.5 w-6 bg-foreground transition-opacity duration-300",
+                  "absolute top-[21px] left-2.5 h-0.5 w-6 bg-foreground transition-opacity duration-300",
                   isOpen && "opacity-0",
                 )}
               />
               <span
                 className={cn(
-                  "absolute top-[26px] left-2 h-0.5 w-6 bg-foreground transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  "absolute top-[28px] left-2.5 h-0.5 w-6 bg-foreground transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   isOpen && "-translate-y-1.5 -rotate-45",
                 )}
               />
@@ -181,9 +229,27 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
       </nav>
 
       {isOpen ? (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/90 backdrop-blur-xl" />
-          <div className="relative flex h-full flex-col px-6 pt-24 pb-8">
+        <div
+          className="fixed inset-0 z-[110] bg-black lg:hidden"
+          id="mobile-nav"
+          style={{ transform: "translateZ(0)" }}
+        >
+          <button
+            type="button"
+            className="absolute inset-0"
+            aria-label="Close menu"
+            onClick={() => {
+              setIsOpen(false)
+              hamburgerRef.current?.focus()
+            }}
+          />
+          <div
+            ref={menuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="relative flex max-h-dvh flex-col overflow-y-auto px-6 pt-[calc(5.5rem+env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+          >
             {sections.map((section, index) => (
               <button
                 key={section.id}
@@ -191,7 +257,7 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
                 onClick={() => handleNavClick(section.id)}
                 aria-current={activeSection === section.id ? "true" : undefined}
                 className={cn(
-                  "menu-link-in heading-5 border-b border-border py-6 text-left",
+                  "menu-link-in heading-5 min-h-14 border-b border-border py-5 text-left",
                   activeSection === section.id ? "text-accent" : "text-foreground",
                 )}
                 style={{ animationDelay: `${Math.min(index * 60, 360)}ms` }}

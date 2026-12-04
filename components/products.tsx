@@ -61,16 +61,15 @@ function ProductCard({
       accent={product.accent}
       screenshot={product.screenshot}
       technologies={product.technologies}
-      className={featured ? "h-full min-h-[240px]" : undefined}
     />
   )
 
   return (
     <article
       id={`product-${product.id}`}
-      className={`project-card group glass-card scroll-mt-24 overflow-hidden rounded-2xl ${featured ? "lg:col-span-2" : ""}`}
+      className="project-card group glass-card scroll-mt-24 overflow-hidden rounded-2xl"
     >
-      <div className={featured ? "grid lg:grid-cols-2" : ""}>
+      <div className={featured ? "grid lg:grid-cols-2 lg:items-stretch" : ""}>
         {caseStudySlug ? (
           <Link href={`/work/${caseStudySlug}`} className="block overflow-hidden" aria-label={content.title}>
             {visual}
@@ -88,13 +87,13 @@ function ProductCard({
         ) : (
           <div className="overflow-hidden">{visual}</div>
         )}
-        <div className={`p-6 sm:p-8 ${featured ? "flex flex-col justify-center" : ""}`}>
+        <div className={`p-5 sm:p-6 lg:p-8 ${featured ? "flex flex-col justify-center" : ""}`}>
           <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <h3 className={featured ? "heading-5" : "title-1"}>{content.title}</h3>
               <p className="title-4 mt-1 text-muted-foreground">{content.tagline}</p>
             </div>
-            <span className="chip">{content.status}</span>
+            <span className="chip shrink-0">{content.status}</span>
           </div>
           <p className="body-6 mb-6 text-muted-foreground">{content.description}</p>
           {content.features.length > 0 ? (
@@ -125,6 +124,10 @@ function ProductCard({
 
 export default function Products() {
   const { t, language } = useLanguage()
+  const featured = [
+    ...featuredProducts.filter((project) => project.id === "salesforce-content-bot"),
+    ...featuredProducts.filter((project) => project.id !== "salesforce-content-bot"),
+  ]
 
   return (
     <section id="products" className="section-shell">
@@ -133,57 +136,66 @@ export default function Products() {
           <p className="micro-label mb-4 text-accent">{t("productsKicker")}</p>
           <h2 className="heading-3 mb-4">{t("personalProjectsTitle")}</h2>
           <p className="body-3 mb-12 max-w-[680px] text-lg text-muted-foreground">{t("personalProjectsDescription")}</p>
+        </Reveal>
 
-          <div className="grid gap-8 lg:grid-cols-2">
-            {[
-              ...featuredProducts.filter((project) => project.id === "salesforce-content-bot"),
-              ...featuredProducts.filter((project) => project.id !== "salesforce-content-bot"),
-            ].map((project) => (
-              <ProductCard key={project.id} product={project} featured={Boolean(project.featured)} />
-            ))}
-          </div>
+        <div className="grid gap-8 lg:grid-cols-2">
+          {featured.map((project, index) => (
+            <Reveal
+              key={project.id}
+              delayMs={Math.min(index * 70, 280)}
+              className={project.featured ? "lg:col-span-2" : undefined}
+            >
+              <ProductCard product={project} featured={Boolean(project.featured)} />
+            </Reveal>
+          ))}
+        </div>
 
-          <div className="mt-20">
+        <div className="mt-16 sm:mt-20">
+          <Reveal>
             <h3 className="heading-4 mb-3">{t("sideProjectsTitle")}</h3>
             <p className="body-6 mb-10 max-w-[680px] text-muted-foreground">{t("sideProjectsDescription")}</p>
-            <div className="grid gap-6 sm:grid-cols-2">
-              {moreProducts.map((project) => (
-                <ProductCard key={project.id} product={project} />
-              ))}
-            </div>
+          </Reveal>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {moreProducts.map((project, index) => (
+              <Reveal key={project.id} delayMs={Math.min(index * 60, 240)}>
+                <ProductCard product={project} />
+              </Reveal>
+            ))}
           </div>
+        </div>
 
-          <div className="mt-16">
+        <div className="mt-16">
+          <Reveal>
             <h3 className="heading-6 mb-2">{t("earlyWorkTitle")}</h3>
             <p className="body-6 mb-6 text-muted-foreground">{t("earlyWorkDescription")}</p>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {earlyWork.map((project) => {
-                const content = project[language]
-                return (
+          </Reveal>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {earlyWork.map((project, index) => {
+              const content = project[language]
+              return (
+                <Reveal key={project.id} delayMs={Math.min(index * 50, 200)}>
                   <a
-                    key={project.id}
                     href={project.links.code}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="project-card glass-card overflow-hidden rounded-xl"
+                    className="project-card glass-card block overflow-hidden rounded-xl"
                   >
                     <ProjectVisual
                       title={content.title}
                       tagline={content.tagline}
                       accent={project.accent}
                       technologies={project.technologies}
-                      className="aspect-[16/9]"
                     />
                     <div className="p-4">
                       <p className="title-3">{content.title}</p>
                       <p className="caption-4 mt-1 text-muted-foreground">{content.tagline}</p>
                     </div>
                   </a>
-                )
-              })}
-            </div>
+                </Reveal>
+              )
+            })}
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   )

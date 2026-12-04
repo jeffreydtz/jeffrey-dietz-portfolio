@@ -30,7 +30,7 @@ export default function About() {
                   key={item.id}
                   type="button"
                   onClick={() => scrollToSection(item.id)}
-                  className="title-4 block w-full rounded-lg px-3 py-2 text-left text-muted-foreground transition-colors duration-300 hover:bg-muted hover:text-foreground"
+                  className="title-4 block min-h-11 w-full rounded-lg px-3 py-2 text-left text-muted-foreground transition-colors duration-300 hover:bg-muted hover:text-foreground"
                 >
                   {item.label}
                 </button>

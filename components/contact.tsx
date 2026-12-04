@@ -48,12 +48,12 @@ export default function Contact() {
             </a>
           </div>
 
-          <div className="mb-12 flex justify-center gap-4">
+          <div className="mb-12 flex flex-wrap justify-center gap-3">
             <a
               href={LINKEDIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-card rounded-xl px-4 py-3 title-4"
+              className="glass-card inline-flex min-h-11 items-center rounded-xl px-4 py-3 title-4"
               aria-label="LinkedIn"
             >
               {t("linkedIn")}
@@ -62,12 +62,12 @@ export default function Contact() {
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-card rounded-xl px-4 py-3 title-4"
+              className="glass-card inline-flex min-h-11 items-center rounded-xl px-4 py-3 title-4"
               aria-label="GitHub"
             >
               {t("gitHub")}
             </a>
-            <a href={`mailto:${EMAIL}`} className="glass-card rounded-xl px-4 py-3 title-4" aria-label="Email">
+            <a href={`mailto:${EMAIL}`} className="glass-card inline-flex min-h-11 items-center rounded-xl px-4 py-3 title-4" aria-label="Email">
               {t("email")}
             </a>
           </div>

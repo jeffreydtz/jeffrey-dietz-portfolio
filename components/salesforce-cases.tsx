@@ -87,7 +87,7 @@ function CaseDetailModal({
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4">
       <button type="button" className="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-label={labels.close} onClick={onClose} />
       <div
         role="dialog"
@@ -163,8 +163,9 @@ export default function SalesforceCases() {
           <p className="micro-label mb-4 text-accent">{t("salesforceCasesKicker")}</p>
           <h2 className="heading-3 mb-4">{t("salesforceCasesTitle")}</h2>
           <p className="body-3 mb-8 max-w-[680px] text-lg text-muted-foreground">{t("salesforceCasesDescription")}</p>
+        </Reveal>
 
-          <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label={t("salesforceCasesFiltersLabel")}>
+        <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label={t("salesforceCasesFiltersLabel")}>
             <button
               type="button"
               onClick={() => setFilter("all")}
@@ -191,7 +192,7 @@ export default function SalesforceCases() {
               const copy = item[language]
               const comingSoon = item.status === "comingSoon"
               const caseStudySlug = caseStudySlugForSalesforce(item.id)
-              const className = `project-card glass-card group rounded-2xl p-8 text-left focus-visible:outline-none ${
+              const className = `project-card glass-card group rounded-2xl p-5 sm:p-6 md:p-8 text-left focus-visible:outline-none ${
                 comingSoon ? "border-dashed" : ""
               }`
               const body = (
@@ -227,20 +228,23 @@ export default function SalesforceCases() {
 
               if (caseStudySlug) {
                 return (
-                  <Link key={item.id} href={`/work/${caseStudySlug}`} className={className}>
-                    {body}
-                  </Link>
+                  <Reveal key={item.id}>
+                    <Link href={`/work/${caseStudySlug}`} className={className}>
+                      {body}
+                    </Link>
+                  </Reveal>
                 )
               }
 
               return (
-                <button key={item.id} type="button" onClick={() => open(item.id)} className={className}>
-                  {body}
-                </button>
+                <Reveal key={item.id}>
+                  <button type="button" onClick={() => open(item.id)} className={`${className} w-full`}>
+                    {body}
+                  </button>
+                </Reveal>
               )
             })}
           </div>
-        </Reveal>
       </div>
 
       {openCase && openCopy ? (

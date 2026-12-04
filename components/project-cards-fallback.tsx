@@ -117,6 +117,7 @@ export default function ProjectCardsFallback({
               onFocus={() => onHover(card.id)}
               onBlur={() => onHover(null)}
               className="hero-card-static group overflow-hidden rounded-xl border border-white/10 text-left"
+              aria-label={card.title}
             >
               <ProjectVisual
                 title={card.title}
@@ -150,6 +151,7 @@ export default function ProjectCardsFallback({
               onFocus={() => onHover(card.id)}
               onBlur={() => onHover(null)}
               className="hero-card-3d group absolute overflow-hidden rounded-xl text-left"
+              aria-label={card.title}
               style={{
                 top: slot.top,
                 left: slot.left,
