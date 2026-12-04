@@ -205,6 +205,7 @@ export const featuredProducts: Product[] = [
   {
     id: "salesforce-content-bot",
     accent: "#00a1e0",
+    featured: true,
     technologies: ["Node.js", "Claude API", "Puppeteer", "Telegram API", "LinkedIn API", "X API", "Supabase"],
     links: { privateRepo: true },
     en: {

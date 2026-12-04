@@ -16,7 +16,7 @@ export const translations = {
 
     // Hero
     hello: "Hello, I'm Jeffrey Dietz",
-    heroTitle: "Salesforce & AI Developer",
+    heroTitle: "Salesforce Developer",
     heroEyebrow: "Accenture · Agentforce · own products",
     heroDescription:
       "I build Salesforce that ships: Agentforce orchestrators, Apex, LWC, and integrations for enterprise, banking and health-insurance orgs. I also design and run my own products — a finance thesis app, an offline POS, computer vision, a 3D multiplayer game — with a fleet of specialized AI agents.",
@@ -37,6 +37,16 @@ export const translations = {
     cloudHintMobile: "Tap a node to explore",
     cloudA11y:
       "Interactive 3D Salesforce cloud. Use the chips below to jump to Skills or Projects.",
+    heroCardsHintDesktop: "Scroll or move the pointer · Click a card",
+    heroCardsHintMobile: "Tap a card to open it",
+    heroCardsA11y:
+      "Salesforce cloud with project cards around it. Apex, LWC, Flows and Integrations. Use the chips below or click a card to open the case study.",
+    viewCaseStudy: "Case study",
+    viewCaseStudyHint: "Open the full case study →",
+    caseStudyKicker: "// Case study",
+    caseStudyBack: "Back to work",
+    caseStudyTodoLabel: "TODO",
+    caseStudyHomeLink: "View on the home page",
     cloudNodeApexHint: "Apex · backend logic, Batch, Triggers",
     cloudNodeLwcHint: "LWC · Lightning Web Components",
     cloudNodeFlowsHint: "Flows · declarative automation",
@@ -232,7 +242,7 @@ export const translations = {
 
     // Hero
     hello: "Hola, soy Jeffrey Dietz",
-    heroTitle: "Desarrollador Salesforce e IA",
+    heroTitle: "Desarrollador Salesforce",
     heroEyebrow: "Accenture · Agentforce · productos propios",
     heroDescription:
       "Construyo Salesforce que llega a producción: orchestrators de Agentforce, Apex, LWC e integraciones para orgs enterprise, bancos y prepagas. También diseño y corro mis propios productos — una app de finanzas (tesis), un POS offline, computer vision, un juego 3D multijugador — con una flota de agentes de IA especializados.",
@@ -253,6 +263,16 @@ export const translations = {
     cloudHintMobile: "Tocá un nodo para explorar",
     cloudA11y:
       "Nube 3D interactiva de Salesforce. Usá los chips de abajo para ir a Habilidades o Proyectos.",
+    heroCardsHintDesktop: "Scroll o mové el puntero · Click en una card",
+    heroCardsHintMobile: "Tocá una card para abrirla",
+    heroCardsA11y:
+      "Nube Salesforce con cards de proyectos alrededor. Apex, LWC, Flows e Integrations. Usá los chips de abajo o hacé click en una card para abrir el case study.",
+    viewCaseStudy: "Case study",
+    viewCaseStudyHint: "Abrir el case study completo →",
+    caseStudyKicker: "// Case study",
+    caseStudyBack: "Volver al trabajo",
+    caseStudyTodoLabel: "TODO",
+    caseStudyHomeLink: "Ver en la home",
     cloudNodeApexHint: "Apex · lógica backend, Batch, Triggers",
     cloudNodeLwcHint: "LWC · Lightning Web Components",
     cloudNodeFlowsHint: "Flows · automatización declarativa",

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
 import LanguageSwitcher from "./language-switcher"
 import { useLanguage } from "./language-context"
 import { cn } from "@/lib/utils"
@@ -24,7 +25,7 @@ export function SkipToContent() {
   const { t } = useLanguage()
   return (
     <a
-      href="#about"
+      href="#main"
       className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-foreground"
     >
       {t("skipToContent")}
@@ -34,8 +35,12 @@ export function SkipToContent() {
 
 export default function Navigation({ activeSection, setActiveSection }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [heroLeft, setHeroLeft] = useState(false)
   const { t } = useLanguage()
+  const pathname = usePathname()
+  const router = useRouter()
+  const isHome = pathname === "/"
+  const scrolled = !isHome || heroLeft
 
   const sections = useMemo(
     () => [
@@ -51,9 +56,11 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
   )
 
   useEffect(() => {
+    if (!isHome) return
+
     const hero = document.getElementById("hero")
     const heroObserver = hero
-      ? new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting), {
+      ? new IntersectionObserver(([entry]) => setHeroLeft(!entry.isIntersecting), {
           threshold: 0,
           rootMargin: "-12px 0px 0px 0px",
         })
@@ -80,7 +87,7 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
       heroObserver?.disconnect()
       sectionObserver.disconnect()
     }
-  }, [setActiveSection])
+  }, [isHome, setActiveSection])
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : ""
@@ -92,6 +99,10 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
   const handleNavClick = (sectionId: string) => {
     setActiveSection(sectionId)
     setIsOpen(false)
+    if (!isHome) {
+      router.push(`/#${sectionId}`)
+      return
+    }
     const element = document.getElementById(sectionId)
     element?.scrollIntoView({ behavior: "smooth" })
   }
@@ -99,12 +110,16 @@ export default function Navigation({ activeSection, setActiveSection }: Navigati
   const handleHomeClick = () => {
     setIsOpen(false)
     setActiveSection("about")
+    if (!isHome) {
+      router.push("/")
+      return
+    }
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   return (
     <>
-      <nav className="pointer-events-none fixed top-3 right-3 left-3 z-50 md:top-4">
+      <nav className="pointer-events-none fixed top-3 right-3 left-3 z-[100] isolate md:top-4">
         <div
           className={cn(
             "pointer-events-auto glass-nav mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl px-4 transition-shadow duration-300",

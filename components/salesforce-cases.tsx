@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { useLanguage } from "./language-context"
 import Reveal from "./reveal"
 import {
@@ -10,6 +11,7 @@ import {
   type SalesforceCase,
   type SalesforceCaseCopy,
 } from "@/lib/salesforce-cases"
+import { caseStudySlugForSalesforce } from "@/lib/work"
 
 type FilterValue = "all" | CaseArea
 
@@ -85,7 +87,7 @@ function CaseDetailModal({
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
       <button type="button" className="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-label={labels.close} onClick={onClose} />
       <div
         role="dialog"
@@ -188,41 +190,52 @@ export default function SalesforceCases() {
             {visibleCases.map((item) => {
               const copy = item[language]
               const comingSoon = item.status === "comingSoon"
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => open(item.id)}
-                  className={`glass-card group rounded-2xl p-8 text-left focus-visible:outline-none ${
-                    comingSoon ? "border-dashed" : ""
-                  }`}
-                >
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <h3 className="heading-6 pr-2">{copy.title}</h3>
-                      <CaseBadge status={item.status} label={copy.badge} />
-                    </div>
-                    <p className="micro-label text-muted-foreground">{copy.client}</p>
-                    <div className="space-y-4">
-                      <CaseField label={labels.problem}>
-                        <span className="line-clamp-3">{copy.problem}</span>
-                      </CaseField>
-                      <CaseField label={labels.approach}>
-                        <span className="line-clamp-3">{copy.approach}</span>
-                      </CaseField>
-                      <CaseField label={labels.design}>
-                        <span className="line-clamp-3">{copy.designDecisions}</span>
-                      </CaseField>
-                      <CaseField label={labels.outcome}>
-                        <span className="line-clamp-3">{copy.outcome}</span>
-                      </CaseField>
-                    </div>
-                    <div>
-                      <h4 className="micro-label mb-3 text-accent">{labels.stack}</h4>
-                      <StackChips stack={item.stack} />
-                    </div>
-                    <p className="caption-4 text-muted-foreground group-hover:text-foreground">{t("salesforceCasesOpenHint")}</p>
+              const caseStudySlug = caseStudySlugForSalesforce(item.id)
+              const className = `project-card glass-card group rounded-2xl p-8 text-left focus-visible:outline-none ${
+                comingSoon ? "border-dashed" : ""
+              }`
+              const body = (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <h3 className="heading-6 pr-2">{copy.title}</h3>
+                    <CaseBadge status={item.status} label={copy.badge} />
                   </div>
+                  <p className="micro-label text-muted-foreground">{copy.client}</p>
+                  <div className="space-y-4">
+                    <CaseField label={labels.problem}>
+                      <span className="line-clamp-3">{copy.problem}</span>
+                    </CaseField>
+                    <CaseField label={labels.approach}>
+                      <span className="line-clamp-3">{copy.approach}</span>
+                    </CaseField>
+                    <CaseField label={labels.design}>
+                      <span className="line-clamp-3">{copy.designDecisions}</span>
+                    </CaseField>
+                    <CaseField label={labels.outcome}>
+                      <span className="line-clamp-3">{copy.outcome}</span>
+                    </CaseField>
+                  </div>
+                  <div>
+                    <h4 className="micro-label mb-3 text-accent">{labels.stack}</h4>
+                    <StackChips stack={item.stack} />
+                  </div>
+                  <p className="caption-4 text-muted-foreground group-hover:text-foreground">
+                    {caseStudySlug ? t("viewCaseStudyHint") : t("salesforceCasesOpenHint")}
+                  </p>
+                </div>
+              )
+
+              if (caseStudySlug) {
+                return (
+                  <Link key={item.id} href={`/work/${caseStudySlug}`} className={className}>
+                    {body}
+                  </Link>
+                )
+              }
+
+              return (
+                <button key={item.id} type="button" onClick={() => open(item.id)} className={className}>
+                  {body}
                 </button>
               )
             })}

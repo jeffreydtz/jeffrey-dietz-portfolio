@@ -1,13 +1,16 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import CanvasErrorBoundary from "./canvas-error-boundary"
 import { useLanguage } from "./language-context"
-import OrchestratorFallback from "./orchestrator-fallback"
+import ProjectCardsFallback from "./project-cards-fallback"
+import { useClipBelowHeader } from "@/lib/use-clip-below-header"
 import { useCanvasMode } from "@/lib/use-motion-prefs"
-import type { CloudNodeDef } from "@/lib/cloud-nodes"
+import { getHeroCards } from "@/lib/work"
 
-const OrchestratorCloud = dynamic(() => import("./three/OrchestratorCloud"), {
+const ProjectCardsScene = dynamic(() => import("./three/ProjectCardsScene"), {
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 })
@@ -35,55 +38,72 @@ const MARQUEE_ITEMS = [
   "PWA",
 ]
 
+const SALESFORCE_STACK = ["Apex", "LWC", "Flows", "Integrations"] as const
+
 export default function Hero() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const router = useRouter()
   const canvasMode = useCanvasMode()
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const cards = useMemo(() => getHeroCards(language), [language])
 
   const scrollToSection = useCallback((id: string) => {
     const element = document.getElementById(id)
     element?.scrollIntoView({ behavior: "smooth" })
   }, [])
 
-  const cloudNodes: CloudNodeDef[] = useMemo(
-    () => [
-      { id: "apex", label: "Apex", hint: t("cloudNodeApexHint"), target: "skills" },
-      { id: "lwc", label: "LWC", hint: t("cloudNodeLwcHint"), target: "skills" },
-      { id: "flows", label: "Flows", hint: t("cloudNodeFlowsHint"), target: "skills" },
-      { id: "agentforce", label: "Agentforce", hint: t("cloudNodeAgentforceHint"), target: "skills" },
-      { id: "apis", label: "APIs", hint: t("cloudNodeApisHint"), target: "salesforce-cases" },
-    ],
-    [t],
+  const openCard = useCallback(
+    (href: string) => {
+      if (href.startsWith("/#")) {
+        scrollToSection(href.slice(2))
+        return
+      }
+      router.push(href)
+    },
+    [router, scrollToSection],
   )
 
-  const visualNodes = cloudNodes.filter((node) => node.id !== "agentforce")
-  const hovered = cloudNodes.find((node) => node.id === hoveredNode)
+  const hovered = cards.find((card) => card.id === hoveredId)
   const badges = [t("accentureBadge"), t("experienceBadge"), t("aiBadge"), t("englishBadge")]
+  const use3d = canvasMode === "3d"
+  const visualRef = useRef<HTMLDivElement>(null)
+  useClipBelowHeader(visualRef)
 
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100dvh] items-center overflow-hidden px-4 pt-24 pb-16 sm:px-6 lg:px-8"
+      className="relative overflow-x-hidden px-4 pt-28 pb-12 sm:px-6 sm:pt-28 sm:pb-16 lg:flex lg:min-h-[100dvh] lg:items-center lg:overflow-hidden lg:px-8 lg:pt-24 lg:pb-16"
     >
       <div className="section-inner">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="space-y-8 lg:col-span-6">
+        <div className="grid items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+          <div className="space-y-5 sm:space-y-8 lg:col-span-6 lg:row-start-1">
             <p className="micro-label text-muted-foreground">
               <span className="text-foreground">{t("hello")}</span>
               <span className="mx-3 text-border">·</span>
               <span>{t("heroEyebrow")}</span>
             </p>
 
-            <h1 className="heading-1 hero-heading max-w-[680px] text-5xl sm:text-6xl lg:text-7xl">
+            <h1 className="heading-1 hero-heading max-w-[680px] text-4xl sm:text-6xl lg:text-7xl">
               {t("heroTitle")}
             </h1>
 
-            <p className="body-3 max-w-[680px] text-lg text-muted-foreground">{t("heroDescription")}</p>
+            <div>
+              <p className="micro-label mb-3 text-accent">{t("salesforceEcosystem")}</p>
+              <div className="flex flex-wrap gap-2">
+                {SALESFORCE_STACK.map((item) => (
+                  <span key={item} className="chip">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <p className="body-3 max-w-[680px] text-base text-muted-foreground sm:text-lg">{t("heroDescription")}</p>
 
             <p className="micro-label max-w-[680px] text-muted-foreground">{badges.join("  ·  ")}</p>
 
-            <div className="flex flex-wrap items-center gap-6 pt-2">
-              <button type="button" onClick={() => scrollToSection("products")} className="btn-primary px-6 py-3">
+            <div className="flex flex-wrap items-center gap-6 pt-1 sm:pt-2">
+              <button type="button" onClick={() => scrollToSection("salesforce-cases")} className="btn-primary px-6 py-3">
                 {t("viewWork")}
                 <span aria-hidden>→</span>
               </button>
@@ -94,72 +114,81 @@ export default function Hero() {
                 {t("viewCv")}
               </a>
             </div>
-
-            <div className="grid max-w-lg grid-cols-3 gap-8 pt-4">
-              {[
-                { k: t("heroStat1k"), v: t("heroStat1v") },
-                { k: t("heroStat2k"), v: t("heroStat2v") },
-                { k: t("heroStat3k"), v: t("heroStat3v") },
-              ].map((stat) => (
-                <div key={stat.v}>
-                  <div className="metric-k">{stat.k}</div>
-                  <div className="micro-label mt-1 text-muted-foreground">{stat.v}</div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[640px] lg:col-span-6">
-            <p className="sr-only">{t("cloudA11y")}</p>
-            <div className="relative aspect-square w-full">
+          <div className="relative mx-auto w-full max-w-[640px] lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+            <p className="sr-only">{t("heroCardsA11y")}</p>
+            <div ref={visualRef} className="hero-visual relative aspect-[4/3] w-full sm:aspect-square">
               <div className="pointer-events-none absolute inset-8 rounded-full bg-[radial-gradient(circle_at_50%_50%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent_68%)] blur-3xl" />
               <div className="absolute inset-0">
-                <OrchestratorFallback
-                  nodes={visualNodes}
-                  hoveredId={hoveredNode}
-                  onNodeHover={setHoveredNode}
-                  onNodeSelect={(_id, target) => scrollToSection(target)}
-                />
-                {canvasMode === "3d" ? (
-                  <div className="absolute inset-0">
-                    <OrchestratorCloud
-                      nodes={visualNodes}
-                      hoveredId={hoveredNode}
-                      onNodeHover={setHoveredNode}
-                      onNodeSelect={(_id, target) => scrollToSection(target)}
+                {use3d ? (
+                  <CanvasErrorBoundary
+                    fallback={
+                      <ProjectCardsFallback
+                        cards={cards}
+                        hoveredId={hoveredId}
+                        onHover={setHoveredId}
+                        onSelect={openCard}
+                      />
+                    }
+                  >
+                    <ProjectCardsScene
+                      cards={cards}
+                      hoveredId={hoveredId}
+                      onHover={setHoveredId}
+                      onSelect={openCard}
                     />
-                  </div>
-                ) : null}
+                  </CanvasErrorBoundary>
+                ) : (
+                  <ProjectCardsFallback
+                    cards={cards}
+                    hoveredId={hoveredId}
+                    onHover={setHoveredId}
+                    onSelect={openCard}
+                  />
+                )}
               </div>
             </div>
             <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {cloudNodes.map((node) => {
-                const active = hoveredNode === node.id
+              {cards.map((card) => {
+                const active = hoveredId === card.id
                 return (
                   <button
-                    key={node.id}
+                    key={card.id}
                     type="button"
-                    onClick={() => scrollToSection(node.target)}
-                    onMouseEnter={() => setHoveredNode(node.id)}
-                    onMouseLeave={() => setHoveredNode(null)}
-                    onFocus={() => setHoveredNode(node.id)}
-                    onBlur={() => setHoveredNode(null)}
+                    onClick={() => openCard(card.href)}
+                    onMouseEnter={() => setHoveredId(card.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    onFocus={() => setHoveredId(card.id)}
+                    onBlur={() => setHoveredId(null)}
                     className={`micro-label transition-colors duration-300 focus-visible:outline-none ${
                       active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {node.label}
+                    {card.title}
                   </button>
                 )
               })}
             </div>
             <p className="micro-label mt-2 text-center text-muted-foreground/80">
-              {hovered ? hovered.hint : canvasMode === "3d" ? t("cloudHintDesktop") : t("cloudHintMobile")}
+              {hovered ? hovered.tagline : use3d ? t("heroCardsHintDesktop") : t("heroCardsHintMobile")}
             </p>
+          </div>
+          <div className="hero-stats grid max-w-lg grid-cols-3 gap-4 sm:gap-8 lg:col-span-6 lg:row-start-2">
+            {[
+              { k: t("heroStat1k"), v: t("heroStat1v") },
+              { k: t("heroStat2k"), v: t("heroStat2v") },
+              { k: t("heroStat3k"), v: t("heroStat3v") },
+            ].map((stat) => (
+              <div key={stat.v} className="min-w-0">
+                <div className="metric-k text-xl sm:text-2xl">{stat.k}</div>
+                <div className="micro-label mt-1 leading-4 text-muted-foreground">{stat.v}</div>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="marquee mt-16 border-y border-border/70 py-4">
+        <div className="marquee mt-10 border-y border-border/70 py-4 sm:mt-16">
           <div className="marquee-track gap-12">
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
               <span key={`${item}-${i}`} className="micro-label flex items-center gap-12 text-muted-foreground">

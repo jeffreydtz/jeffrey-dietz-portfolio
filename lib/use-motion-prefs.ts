@@ -26,6 +26,15 @@ export function useCoarsePointer() {
 
 export type CanvasMode = "pending" | "3d" | "fallback"
 
+function hasWebGL() {
+  try {
+    const canvas = document.createElement("canvas")
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"))
+  } catch {
+    return false
+  }
+}
+
 function isLowPowerDevice() {
   const nav = navigator as Navigator & {
     deviceMemory?: number
@@ -39,7 +48,7 @@ function isLowPowerDevice() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   const lowPower = saveData || slowNet || cores <= 2 || (memory !== undefined && memory <= 4)
 
-  return reduced || smallViewport || lowPower
+  return reduced || smallViewport || lowPower || !hasWebGL()
 }
 
 export function useCanvasMode() {
