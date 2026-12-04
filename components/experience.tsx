@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { useLanguage } from "./language-context"
 import Reveal from "./reveal"
+import UniversityLogo from "./university-logo"
 
 export default function Experience() {
   const { t } = useLanguage()
@@ -51,7 +52,7 @@ export default function Experience() {
     {
       kind: "education" as const,
       company: "Universidad Abierta Interamericana",
-      logo: "",
+      logo: "/logos/uai.png",
       role: t("educationTitle"),
       period: t("uaiPeriod"),
       description: t("educationCourses"),
@@ -61,7 +62,7 @@ export default function Experience() {
     {
       kind: "education" as const,
       company: "Universidad Austral",
-      logo: "",
+      logo: "/logos/austral.png",
       role: t("universityDegreeTitle"),
       period: t("australPeriod"),
       description: "",
@@ -84,24 +85,22 @@ export default function Experience() {
               <Reveal key={`${exp.company}-${exp.period}`}>
               <article className="glass-card rounded-2xl p-5 sm:p-6 md:p-8">
                 <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    {exp.logo ? (
-                      <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-border bg-background p-2">
+                  <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                    {exp.kind === "education" && exp.logo ? (
+                      <UniversityLogo src={exp.logo} name={exp.company} />
+                    ) : exp.logo ? (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-background p-2 sm:h-16 sm:w-16">
                         <Image
                           src={exp.logo}
-                          alt={`${exp.company} company logo - ${exp.role} position at ${exp.company}`}
+                          alt={`${exp.company} logo`}
                           width={48}
                           height={48}
                           className="object-contain"
                           loading="lazy"
                         />
                       </div>
-                    ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-muted">
-                        <span className="micro-label text-accent">EDU</span>
-                      </div>
-                    )}
-                    <div>
+                    ) : null}
+                    <div className="min-w-0">
                       {exp.kind === "education" ? (
                         <p className="micro-label mb-1 text-accent">{t("educationBadge")}</p>
                       ) : null}
